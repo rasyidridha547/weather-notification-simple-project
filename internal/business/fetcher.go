@@ -40,12 +40,19 @@ func (s *WeatherService) ProcessWeatherReport() error {
 		return fmt.Errorf("API response is empty")
 	}
 
-	latest := bmkgResp.Data[0].Cuaca[0][0]
 	locationName := bmkgResp.Lokasi.Desa
 
-	// Format the message
-	message := fmt.Sprintf("<@%s> 📍 **%s**\n⏰ %s\n☁️ Status: %s",
-		s.TargetUserID, locationName, latest.DateTime, latest.WeatherDesc)
+	if len(bmkgResp.Data[0].Cuaca) == 0 {
+		return fmt.Errorf("weather data is empty")
+	}
 
-	return s.DiscordClient.SendToDiscordBot(s.ChannelID, message)
+	// Iterate only over the first group of weather forecasts (bmkgResp.Data[0].Cuaca[0])
+	for _, cuaca := range bmkgResp.Data[0].Cuaca[0] {
+		// Format the message
+		message := fmt.Sprintf("<@%s>\n 📍 **%s**\n⏰ %s\n☁️ Status: %s\n Tutup Awan: %d%% \n\n Powered by BMKG Open Data",
+			s.TargetUserID, locationName, cuaca.DateTime, cuaca.WeatherDesc, cuaca.TutupAwan)
+		s.DiscordClient.SendToDiscordBot(s.ChannelID, message)
+	}
+
+	return nil
 }

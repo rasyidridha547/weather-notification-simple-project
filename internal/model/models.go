@@ -17,6 +17,7 @@ type WeatherData struct {
 type WeatherDetail struct {
 	DateTime    string `json:"local_datetime"`
 	WeatherDesc string `json:"weather_desc"`
+	TutupAwan   int    `json:"tcc"`
 }
 
 type DiscordPayload struct {
