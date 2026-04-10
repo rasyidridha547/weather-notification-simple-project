@@ -1,9 +1,8 @@
 package discord
 
 import (
-	"log"
-
 	"github.com/bwmarrin/discordgo"
+	"github.com/rasyidridha547/weather-discord-simple-project/internal/pkg/logger"
 )
 
 type Client struct {
@@ -24,7 +23,7 @@ func (c *Client) SendToDiscordBot(channelID, msg string) error {
 	if err != nil {
 		return err
 	}
-	log.Println("Message has been sent!")
+	logger.Info("Message has been sent!")
 
 	return nil
 }

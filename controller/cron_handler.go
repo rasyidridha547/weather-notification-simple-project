@@ -12,7 +12,7 @@ type WeatherController struct {
 }
 
 func (c *WeatherController) TriggerWeatherCheck(w http.ResponseWriter, r *http.Request) {
-	err := c.Service.ProcessWeatherReport()
+	resp, err := c.Service.ProcessWeatherReport()
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
@@ -24,7 +24,8 @@ func (c *WeatherController) TriggerWeatherCheck(w http.ResponseWriter, r *http.R
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
+	json.NewEncoder(w).Encode(map[string]interface{}{
 		"message": "Weather report sent to Discord!",
+		"data":    resp,
 	})
 }

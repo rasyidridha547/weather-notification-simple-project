@@ -10,12 +10,14 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
+	"github.com/rasyidridha547/weather-discord-simple-project/config"
 	"github.com/rasyidridha547/weather-discord-simple-project/controller"
 	"github.com/rasyidridha547/weather-discord-simple-project/internal/business"
 	"github.com/rasyidridha547/weather-discord-simple-project/internal/pkg/discord"
+	"github.com/rasyidridha547/weather-discord-simple-project/internal/pkg/logger"
 )
 
-func setupEnv() {
+func init() {
 	err := godotenv.Load()
 	if err != nil {
 		log.Println("No .env files")
@@ -23,32 +25,36 @@ func setupEnv() {
 }
 
 func main() {
-	setupEnv()
+	logger.InitGlobalLogger(true)
+
 	// Setup
-	discordClient, err := discord.NewClient(os.Getenv("DISCORD_TOKEN"))
+	discordConfig, _ := config.LoadDiscordConfig()
+
+	discordClient, err := discord.NewClient(discordConfig.DiscordToken)
 	if err != nil {
-		log.Fatal(err)
+		logger.Error("Failed to create discord client: " + err.Error())
 	}
 
 	weatherService := &business.WeatherService{
 		DiscordClient: discordClient,
-		ChannelID:     os.Getenv("CHANNEL_ID"),
-		TargetUserID:  os.Getenv("TARGET_USER_ID"),
+		ChannelID:     discordConfig.ChannelID,
+		TargetUserID:  discordConfig.TargetUserID,
 	}
 
-	controller := &controller.WeatherController{
+	weatherCtrl := &controller.WeatherController{
 		Service: weatherService,
 	}
 
 	port := os.Getenv("PORT")
 	if port == "" {
-		log.Println("PORT is not set, using default port 8080")
+		logger.Info("PORT is not set, using default port 8080")
 		port = "8080"
 	}
 
 	// HTTP Route
 	mux := http.NewServeMux()
-	mux.HandleFunc("/trigger", controller.TriggerWeatherCheck)
+	mux.HandleFunc("/trigger", weatherCtrl.TriggerWeatherCheck)
+	mux.HandleFunc("/health", controller.HealthCheck)
 
 	srv := &http.Server{
 		Addr:    ":" + port,
@@ -56,9 +62,9 @@ func main() {
 	}
 
 	go func() {
-		log.Println("Server running on :" + port)
+		logger.Info("Server running on :" + port)
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("listen: %s\n", err)
+			logger.Error("listen: " + err.Error())
 		}
 	}()
 
@@ -67,17 +73,19 @@ func main() {
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
 	<-quit
-	log.Println("Shutting down server...")
+
+	logger.Info("Shutting down server...")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	if err := discordClient.Close(); err != nil {
-		log.Println("Discord client close error:", err)
+		logger.Error("Discord client close error:" + err.Error())
 	}
 
 	if err := srv.Shutdown(ctx); err != nil {
-		log.Fatal("Server Shutdown:", err)
+		logger.Error("Server Shutdown:" + err.Error())
 	}
-	log.Println("Server exiting")
+
+	logger.Info("Server exiting")
 }
