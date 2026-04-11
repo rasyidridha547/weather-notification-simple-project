@@ -56,7 +56,7 @@ func main() {
 	mux.HandleFunc("/health", controller.HealthCheck)
 
 	go func() {
-		weatherCtrl.TriggerWeatherCheck(nil, nil)
+		weatherCtrl.WeatherCheck()
 	}()
 
 	srv := &http.Server{
