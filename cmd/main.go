@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"log"
 	"net/http"
 	"os"
 	"os/signal"
@@ -20,7 +19,7 @@ import (
 func init() {
 	err := godotenv.Load()
 	if err != nil {
-		log.Println("No .env files")
+		logger.Info("No .env files")
 	}
 }
 
@@ -55,6 +54,10 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/trigger", weatherCtrl.TriggerWeatherCheck)
 	mux.HandleFunc("/health", controller.HealthCheck)
+
+	go func() {
+		weatherCtrl.TriggerWeatherCheck(nil, nil)
+	}()
 
 	srv := &http.Server{
 		Addr:    ":" + port,
