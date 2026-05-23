@@ -2,7 +2,7 @@ package discord
 
 import (
 	"github.com/bwmarrin/discordgo"
-	"github.com/rasyidridha547/weather-discord-simple-project/internal/pkg/logger"
+	"github.com/rasyidridha547/weather-notification-simple-project/internal/pkg/logger"
 )
 
 type Client struct {

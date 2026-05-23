@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/rasyidridha547/weather-discord-simple-project/internal/pkg/logger"
+	"github.com/rasyidridha547/weather-notification-simple-project/internal/pkg/logger"
 )
 
 func HealthCheck(w http.ResponseWriter, r *http.Request) {

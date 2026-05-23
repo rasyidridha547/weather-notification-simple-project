@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/rasyidridha547/weather-discord-simple-project/internal/model"
+	"github.com/rasyidridha547/weather-notification-simple-project/internal/model"
 )
 
 func TestWeatherService_iterateWeatherForecast(t *testing.T) {

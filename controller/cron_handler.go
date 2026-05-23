@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/rasyidridha547/weather-discord-simple-project/internal/business"
-	"github.com/rasyidridha547/weather-discord-simple-project/internal/pkg/logger"
+	"github.com/rasyidridha547/weather-notification-simple-project/internal/business"
+	"github.com/rasyidridha547/weather-notification-simple-project/internal/pkg/logger"
 )
 
 type WeatherController struct {
@@ -26,7 +26,7 @@ func (c *WeatherController) TriggerWeatherCheck(w http.ResponseWriter, r *http.R
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]interface{}{
-		"message": "Weather report sent to Discord!",
+		"message": "Weather report sent!",
 		"data":    resp,
 	})
 }
@@ -39,5 +39,5 @@ func (c *WeatherController) WeatherCheck() {
 	}
 
 	jsonData, _ := json.Marshal(resp)
-	logger.LogJSON("Weather report sent to Discord!", "weather_report", jsonData)
+	logger.LogJSON("Weather report sent!", "weather_report", jsonData)
 }

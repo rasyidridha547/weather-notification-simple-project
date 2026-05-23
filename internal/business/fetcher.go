@@ -6,15 +6,18 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/rasyidridha547/weather-discord-simple-project/internal/model"
-	"github.com/rasyidridha547/weather-discord-simple-project/internal/pkg/discord"
-	"github.com/rasyidridha547/weather-discord-simple-project/internal/pkg/logger"
+	"github.com/rasyidridha547/weather-notification-simple-project/internal/model"
+	"github.com/rasyidridha547/weather-notification-simple-project/internal/pkg/discord"
+	"github.com/rasyidridha547/weather-notification-simple-project/internal/pkg/logger"
+	"github.com/rasyidridha547/weather-notification-simple-project/internal/pkg/telegram"
 )
 
 type WeatherService struct {
-	DiscordClient *discord.Client
-	ChannelID     string
-	TargetUserID  string
+	TelegramClient   *telegram.Client
+	DiscordClient    *discord.Client
+	DiscordChannelID string
+	TelegramChatID   string
+	TargetUserID     string
 }
 
 func getWeatherbyAPI(location string) (*http.Response, error) {
@@ -58,9 +61,28 @@ func (s *WeatherService) iterateWeatherForecast(bmkgResp *model.BMKGResponse) []
 }
 
 func (s *WeatherService) sendMessageToDiscord(bmkgResp *model.BMKGResponse) error {
+	if s.DiscordClient == nil {
+		logger.Info("Discord integration is not enabled, skipping message dispatch.")
+		return nil
+	}
 	messages := s.iterateWeatherForecast(bmkgResp)
 	for _, msg := range messages {
-		err := s.DiscordClient.SendToDiscordBot(s.ChannelID, msg)
+		err := s.DiscordClient.SendToDiscordBot(s.DiscordChannelID, msg)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *WeatherService) sendMessageToTelegram(bmkgResp *model.BMKGResponse) error {
+	if s.TelegramClient == nil {
+		logger.Info("Telegram integration is not enabled, skipping message dispatch.")
+		return nil
+	}
+	messages := s.iterateWeatherForecast(bmkgResp)
+	for _, msg := range messages {
+		err := s.TelegramClient.SendToTelegramBot(s.TelegramChatID, msg)
 		if err != nil {
 			return err
 		}
@@ -96,6 +118,12 @@ func (s *WeatherService) ProcessWeatherReport() (*model.BMKGResponse, error) {
 
 	if len(bmkgResp.Data[0].Cuaca) == 0 {
 		err := logger.Error("weather data is empty")
+		return nil, err
+	}
+
+	err = s.sendMessageToTelegram(bmkgResp)
+	if err != nil {
+		logger.Error("Failed to send message to Telegram: " + err.Error())
 		return nil, err
 	}
 
